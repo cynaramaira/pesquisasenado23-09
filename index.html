@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Senado 2026: A Constelação da Disputa</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --laranja-jamildo: #f83d03;
+            --azul-jamildo: #024796;
+            --fundo-start: #dbe9f5;
+            --fundo-end: #a3c9e0;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--fundo-start);
+            background-image: linear-gradient(180deg, var(--fundo-start) 0%, var(--fundo-end) 100%);
+            color: #1f2937;
+            overflow: hidden;
+        }
+        .jamildo-logo {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 50;
+        }
+        .jamildo-logo img {
+            width: 120px;
+        }
+        .fade-in {
+            animation: fadeIn 1s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        #initial-state {
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+        #initial-state.hidden {
+            opacity: 0;
+            transform: scale(0.95);
+            pointer-events: none;
+        }
+        #interactive-state {
+            opacity: 0;
+            transition: opacity 0.8s ease 0.3s;
+            pointer-events: none;
+        }
+        #interactive-state.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        
+        #scenario-selector {
+            position: absolute;
+            top: 50%;
+            left: 30px;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            background: rgba(255,255,255,0.4);
+            backdrop-filter: blur(10px);
+            padding: 0.75rem;
+            border-radius: 9999px;
+            z-index: 20;
+        }
+        .scenario-button {
+            transition: all 0.2s ease-in-out;
+            background-color: rgba(255,255,255,0.3);
+            border: 1px solid rgba(255,255,255,0.4);
+            color: var(--azul-jamildo);
+            width: 50px;
+            height: 50px;
+        }
+        .scenario-button.active {
+            background-color: var(--laranja-jamildo);
+            color: white;
+            border-color: var(--laranja-jamildo);
+            transform: scale(1.1);
+            box-shadow: 0 4px 15px rgba(248, 61, 3, 0.3);
+        }
+
+        #celestial-system {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 75vmin;
+            height: 75vmin;
+            max-width: 550px;
+            max-height: 550px;
+            transform: translate(-50%, -50%);
+        }
+        
+        #senate-seat {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80px;
+            height: 80px;
+            background-color: #ffca28;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 30px #ffca28, 0 0 50px #ffca28;
+        }
+
+        .planet {
+            position: absolute;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: width 0.8s ease, height 0.8s ease, top 0.8s ease, left 0.8s ease, opacity 0.5s;
+            transform-origin: center;
+        }
+        .planet-label {
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            white-space: nowrap;
+            font-size: 0.8rem;
+            color: #374151;
+            font-weight: 700;
+        }
+        .planet-percentage {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: white;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+
+        .modal {
+            transition: opacity 0.3s ease;
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <a href="https://jamildo.com" target="_blank" class="jamildo-logo">
+        <img src="https://jamildo.com/media/uploads/logojamildo.png" alt="Logo Jamildo"
+             onerror="this.onerror=null;this.src='https://placehold.co/120x40/024796/ffffff?text=Jamildo';">
+    </a>
+
+    <div id="scene-container" class="p-4">
+        <div id="initial-state" class="text-center max-w-3xl mx-auto">
+            <h1 class="text-4xl md:text-6xl font-black text-[var(--azul-jamildo)]" style="text-shadow: 1px 1px 2px rgba(255,255,255,0.5);">Senado 2026: A Constelação da Disputa</h1>
+            <p class="mt-4 text-lg md:text-xl text-gray-700">Nova pesquisa mostra cenário acirrado em Pernambuco, com Humberto Costa e Silvio Costa Filho à frente. A entrada de novos nomes, no entanto, reconfigura o jogo político.</p>
+            <button id="cta-button" class="mt-8 py-3 px-8 bg-[var(--laranja-jamildo)] text-white font-bold rounded-full transform hover:scale-105 transition-transform shadow-lg">Explorar Constelações</button>
+        </div>
+
+        <div id="interactive-state" class="w-full h-full">
+            <div id="scenario-selector">
+                <!-- Botões injetados pelo JS -->
+            </div>
+
+            <div id="celestial-system">
+                <div id="senate-seat">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="#a16207" viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm-8-80V96a8,8,0,0,1,16,0v48a8,8,0,0,1-16,0Zm-20.79-50.21,11.31-11.32a8,8,0,0,1,11.32,11.32L118.52,110a8,8,0,1,1-11.31-11.31ZM68.48,110,57.17,98.69a8,8,0,0,1,11.32-11.32l11.31,11.32a8,8,0,0,1-11.31,11.31Z"></path></svg>
+                </div>
+                <!-- Planetas injetados pelo JS -->
+            </div>
+            
+            <div class="absolute bottom-5 left-1/2 -translate-x-1/2 w-full max-w-2xl px-4 z-20">
+                <div id="scenario-selector" class="flex flex-wrap justify-center gap-2 bg-white/40 backdrop-blur-sm p-2 rounded-full">
+                    <!-- Botões injetados pelo JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const scenarios = {
+          cenario1: { title: "Cenário 1", candidates: [ { name: "Humberto Costa", party: "PT", value: 22, color: "var(--azul-jamildo)" }, { name: "Silvio Costa F.", party: "Republicanos", value: 17, color: "var(--azul-jamildo)" }, { name: "Anderson Ferreira", party: "PL", value: 15, color: "var(--laranja-jamildo)" }, { name: "Fernando Dueire", party: "MDB", value: 9, color: "var(--laranja-jamildo)" }, { name: "Jô Cavalcanti", party: "PSOL", value: 4, color: "#d97706" } ]},
+          cenario2: { title: "Cenário 2", candidates: [ { name: "Humberto Costa", party: "PT", value: 21, color: "var(--azul-jamildo)" }, { name: "Silvio Costa F.", party: "Republicanos", value: 15, color: "var(--azul-jamildo)" }, { name: "Eduardo da Fonte", party: "PP", value: 15, color: "var(--laranja-jamildo)" }, { name: "Anderson Ferreira", party: "PL", value: 14, color: "var(--laranja-jamildo)" }, { name: "Jô Cavalcanti", party: "PSOL", value: 5, color: "#d97706" } ]},
+          cenario3: { title: "Cenário 3", candidates: [ { name: "Humberto Costa", party: "PT", value: 19, color: "var(--azul-jamildo)" }, { name: "Miguel Coelho", party: "União", value: 18, color: "var(--laranja-jamildo)" }, { name: "Anderson Ferreira", party: "PL", value: 14, color: "var(--laranja-jamildo)" }, { name: "Silvio Costa F.", party: "Republicanos", value: 14, color: "var(--azul-jamildo)" }, { name: "Jô Cavalcanti", party: "PSOL", value: 5, color: "#d97706" } ]}
+        };
+
+        const initialStateEl = document.getElementById('initial-state');
+        const ctaButton = document.getElementById('cta-button');
+        const interactiveState = document.getElementById('interactive-state');
+        const scenarioSelector = document.getElementById('scenario-selector');
+        const celestialSystem = document.getElementById('celestial-system');
+
+        function renderScenario(key) {
+            const scenario = scenarios[key];
+            const maxVal = Math.max(...scenario.candidates.map(c => c.value));
+            const radius = celestialSystem.offsetWidth / 2.5;
+
+            document.querySelectorAll('.planet').forEach(p => p.style.opacity = 0);
+            
+            setTimeout(() => {
+                celestialSystem.querySelectorAll('.planet').forEach(p => p.remove());
+
+                scenario.candidates.forEach((candidate, index) => {
+                    const angle = (index / scenario.candidates.length) * 2 * Math.PI - (Math.PI / 2); // Start from top
+                    const size = 40 + (candidate.value / maxVal) * 80;
+                    const x = (radius * Math.cos(angle)) + (celestialSystem.offsetWidth / 2) - (size / 2);
+                    const y = (radius * Math.sin(angle)) + (celestialSystem.offsetHeight / 2) - (size / 2);
+                    
+                    const planet = document.createElement('div');
+                    planet.className = 'planet';
+                    planet.style.width = `${size}px`;
+                    planet.style.height = `${size}px`;
+                    planet.style.backgroundColor = candidate.color;
+                    planet.style.boxShadow = `0 0 20px ${candidate.color}`;
+                    planet.style.left = `${celestialSystem.offsetWidth / 2 - size / 2}px`;
+                    planet.style.top = `${celestialSystem.offsetHeight / 2 - size / 2}px`;
+                    planet.style.opacity = 0;
+
+                    planet.innerHTML = `
+                        <div class="planet-percentage">${candidate.value}%</div>
+                        <div class="planet-label">
+                            <strong>${candidate.name}</strong>
+                            <div>${candidate.party}</div>
+                        </div>
+                    `;
+                    celestialSystem.appendChild(planet);
+                    
+                    setTimeout(() => {
+                        planet.style.left = `${x}px`;
+                        planet.style.top = `${y}px`;
+                        planet.style.opacity = 1;
+                    }, 100 * (index + 1));
+                });
+
+            }, 500);
+
+            document.querySelectorAll('.scenario-button').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.key === key);
+            });
+        }
+
+        Object.keys(scenarios).forEach(key => {
+            const button = document.createElement('button');
+            button.className = 'scenario-button rounded-full font-semibold text-sm';
+            button.innerHTML = `<span>${scenarios[key].title.replace('Cenário ', '')}</span>`;
+            button.dataset.key = key;
+            button.addEventListener('click', () => renderScenario(key));
+            scenarioSelector.appendChild(button);
+        });
+
+        ctaButton.addEventListener('click', () => {
+            initialStateEl.classList.add('hidden');
+            interactiveState.classList.add('visible');
+            renderScenario('cenario1');
+        });
+
+    });
+    </script>
+</body>
+</html>
+
